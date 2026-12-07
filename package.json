@@ -1,0 +1,9 @@
+{
+  "name": "flashcard-study-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "test": "node --test"
+  }
+}

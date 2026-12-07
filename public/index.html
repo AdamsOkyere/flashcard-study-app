@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <meta name="description" content="Create flashcards, study with spaced repetition, and track your learning progress.">
+    <title>Recall — Flashcard Study</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/js/app.js"></script>
+  </head>
+  <body>
+    <main>
+      <section id="auth-screen" class="auth-screen" aria-labelledby="brand-title">
+        <div class="auth-intro">
+          <a class="brand" href="/" aria-label="Recall home">
+            <span class="brand-mark" aria-hidden="true">R</span>
+            <span>Recall</span>
+          </a>
+          <p class="eyebrow">Make knowledge stick</p>
+          <h1 id="brand-title">A little practice.<br> A lot more progress.</h1>
+          <p class="muted">Build a study habit with focused flashcards and review reminders that work with your memory.</p>
+          <div class="auth-benefits" aria-label="App features">
+            <p><span aria-hidden="true">✓</span> Study at your own pace</p>
+            <p><span aria-hidden="true">✓</span> See your progress clearly</p>
+            <p><span aria-hidden="true">✓</span> Turn notes into card drafts with AI</p>
+          </div>
+        </div>
+
+        <div class="auth-panel panel">
+          <div class="auth-switch" role="tablist" aria-label="Account options">
+            <button id="show-login" class="tab-button is-active" type="button" role="tab" aria-selected="true">Log in</button>
+            <button id="show-signup" class="tab-button" type="button" role="tab" aria-selected="false">Create account</button>
+          </div>
+          <p id="auth-status" class="form-status" role="status" aria-live="polite"></p>
+          <form id="login-form" class="form-stack">
+            <label for="login-email">Email address</label>
+            <input id="login-email" name="email" type="email" autocomplete="email" required>
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+            <button class="button button-primary button-wide" type="submit" disabled>Log in</button>
+          </form>
+          <form id="signup-form" class="form-stack" hidden>
+            <label for="signup-email">Email address</label>
+            <input id="signup-email" name="email" type="email" autocomplete="email" required>
+            <label for="signup-password">Password</label>
+            <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="password-hint">
+            <span id="password-hint" class="field-hint">Use at least 8 characters.</span>
+            <button class="button button-primary button-wide" type="submit" disabled>Create account</button>
+          </form>
+          <p class="privacy-note">Your decks are private to your account.</p>
+        </div>
+      </section>
+
+      <section id="app-screen" class="app-screen" hidden>
+        <header class="topbar">
+          <a class="brand" href="/" aria-label="Recall dashboard">
+            <span class="brand-mark" aria-hidden="true">R</span>
+            <span>Recall</span>
+          </a>
+          <div class="account-controls">
+            <span id="user-email" class="user-email"></span>
+            <button id="sign-out-button" class="button button-quiet" type="button">Log out</button>
+          </div>
+        </header>
+
+        <div id="app-status" class="app-status" role="status" aria-live="polite"></div>
+        <section id="dashboard-view" class="page-content" aria-labelledby="dashboard-title">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">Your study space</p>
+              <h1 id="dashboard-title">Welcome back</h1>
+              <p class="muted">Small, steady reviews add up. What are you learning today?</p>
+            </div>
+          </div>
+
+          <div class="summary-grid">
+            <article class="summary-card panel">
+              <span class="summary-icon" aria-hidden="true">▤</span>
+              <div><p class="summary-label">Your decks</p><p id="dashboard-deck-count" class="summary-value">0</p></div>
+            </article>
+            <article class="summary-card panel">
+              <span class="summary-icon summary-icon-green" aria-hidden="true">✦</span>
+              <div><p class="summary-label">Flashcards</p><p id="dashboard-card-count" class="summary-value">0</p></div>
+            </article>
+          </div>
+
+          <div class="section-heading">
+            <div><h2>Your decks</h2><p class="muted">Keep related topics together.</p></div>
+          </div>
+          <form id="create-deck-form" class="create-deck-form panel">
+            <label class="sr-only" for="deck-name">New deck name</label>
+            <input id="deck-name" name="name" maxlength="120" placeholder="Give your new deck a name" required>
+            <button class="button button-primary" type="submit"><span aria-hidden="true">＋</span> Create deck</button>
+          </form>
+          <div id="deck-list" class="deck-grid"></div>
+          <div id="empty-decks" class="empty-state panel" hidden>
+            <span class="empty-illustration" aria-hidden="true">✎</span>
+            <h3>Start with your first deck</h3>
+            <p class="muted">Create a deck for a class, topic, or anything you want to remember.</p>
+          </div>
+        </section>
+
+        <section id="deck-view" class="page-content" aria-labelledby="deck-title" hidden>
+          <button id="deck-back-button" class="back-link" type="button">← All decks</button>
+          <div class="deck-heading">
+            <div>
+              <p class="eyebrow">Deck</p>
+              <h1 id="deck-title"></h1>
+              <p id="deck-subtitle" class="muted"></p>
+            </div>
+            <div class="deck-actions">
+              <button id="study-start-button" class="button button-primary" type="button">Study due cards</button>
+              <button id="deck-delete-button" class="button button-danger-quiet" type="button">Delete deck</button>
+            </div>
+          </div>
+
+          <section class="progress-section" aria-labelledby="progress-title">
+            <div class="section-heading"><div><h2 id="progress-title">Your progress</h2><p class="muted">Based on your saved reviews.</p></div></div>
+            <div class="progress-grid">
+              <article class="progress-card panel"><p class="summary-label">Total cards</p><p id="progress-total" class="progress-value">0</p></article>
+              <article class="progress-card panel"><p class="summary-label">New</p><p id="progress-new" class="progress-value">0</p></article>
+              <article class="progress-card panel"><p class="summary-label">Learning</p><p id="progress-learning" class="progress-value">0</p></article>
+              <article class="progress-card panel"><p class="summary-label">Mastered</p><p id="progress-mastered" class="progress-value">0</p></article>
+            </div>
+            <div class="completion-row">
+              <div class="completion-label"><span>Mastery progress</span><strong id="progress-percent">0%</strong></div>
+              <div class="progress-track" role="progressbar" aria-label="Deck mastery" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span id="progress-bar"></span>
+              </div>
+            </div>
+            <div class="activity-panel panel">
+              <div><h3>Study activity</h3><p class="muted">Reviews in the last 7 days</p></div>
+              <div id="activity-chart" class="activity-chart" aria-label="Study activity over the last seven days"></div>
+            </div>
+          </section>
+
+          <div class="section-heading card-section-heading">
+            <div><h2>Flashcards</h2><p class="muted">Add cards or review the ones in this deck.</p></div>
+          </div>
+          <form id="new-card-form" class="new-card-form panel">
+            <div class="form-stack">
+              <label for="new-front">Front</label>
+              <textarea id="new-front" name="front" rows="2" maxlength="1000" placeholder="Question or prompt" required></textarea>
+            </div>
+            <div class="form-stack">
+              <label for="new-back">Back</label>
+              <textarea id="new-back" name="back" rows="2" maxlength="3000" placeholder="Answer or explanation" required></textarea>
+            </div>
+            <button class="button button-primary" type="submit">Add flashcard</button>
+          </form>
+
+          <section class="ai-panel panel" aria-labelledby="ai-title">
+            <div class="ai-panel-heading">
+              <span class="ai-icon" aria-hidden="true">✧</span>
+              <div><h2 id="ai-title">Make cards from notes</h2><p class="muted">AI suggestions stay as drafts until you approve them.</p></div>
+            </div>
+            <form id="ai-generation-form" class="ai-form">
+              <label class="sr-only" for="study-notes">Paste study notes</label>
+              <textarea id="study-notes" rows="4" minlength="20" maxlength="15000" placeholder="Paste at least 20 characters of notes..." required></textarea>
+              <div class="ai-form-controls">
+                <label for="ai-count">Cards to generate</label>
+                <select id="ai-count" name="count">
+                  <option value="5">5 cards</option>
+                  <option value="10" selected>10 cards</option>
+                  <option value="15">15 cards</option>
+                  <option value="20">20 cards</option>
+                </select>
+                <button id="generate-button" class="button button-secondary" type="submit">Generate drafts</button>
+              </div>
+            </form>
+            <p id="ai-status" class="form-status" role="status" aria-live="polite"></p>
+            <div id="ai-drafts" class="draft-list" hidden></div>
+          </section>
+
+          <div id="flashcard-list" class="flashcard-list"></div>
+          <div id="empty-cards" class="empty-state panel" hidden>
+            <h3>No flashcards yet</h3>
+            <p class="muted">Add a card above or generate some drafts from your notes.</p>
+          </div>
+        </section>
+
+        <section id="study-view" class="study-view" aria-labelledby="study-title" hidden>
+          <div class="study-header">
+            <button id="study-exit-button" class="back-link" type="button">← Back to deck</button>
+            <span id="study-deck-name" class="study-deck-name"></span>
+          </div>
+          <div class="study-content">
+            <p class="eyebrow">Study session</p>
+            <h1 id="study-title">Take your time</h1>
+            <p id="study-progress" class="study-progress"></p>
+            <button id="study-card" class="study-card panel" type="button" aria-label="Reveal answer">
+              <span id="study-face-label" class="study-face-label">QUESTION</span>
+              <span id="study-front" class="study-card-text"></span>
+              <span id="study-back" class="study-card-text" hidden></span>
+              <span id="study-hint" class="study-hint">Tap or press Enter to reveal the answer</span>
+            </button>
+            <p class="rating-prompt">How well did you know it?</p>
+            <div id="rating-controls" class="rating-controls">
+              <button class="rating-button rating-again" data-rating="1" type="button" disabled><strong>Again</strong><span>Today</span></button>
+              <button class="rating-button rating-hard" data-rating="2" type="button" disabled><strong>Hard</strong><span>Tomorrow</span></button>
+              <button class="rating-button rating-good" data-rating="3" type="button" disabled><strong>Good</strong><span>In 3 days</span></button>
+              <button class="rating-button rating-easy" data-rating="4" type="button" disabled><strong>Easy</strong><span>In 7 days</span></button>
+            </div>
+            <p id="study-status" class="form-status" role="status" aria-live="polite"></p>
+            <div id="study-complete" class="study-complete panel" hidden>
+              <span class="complete-icon" aria-hidden="true">✓</span>
+              <h2>Session complete</h2>
+              <p id="study-complete-count" class="muted"></p>
+              <button id="study-done-button" class="button button-primary" type="button">Back to deck</button>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <dialog id="edit-dialog" class="edit-dialog" aria-labelledby="edit-dialog-title">
+      <form id="edit-card-form" class="form-stack">
+        <div><p class="eyebrow">Edit card</p><h2 id="edit-dialog-title">Update flashcard</h2></div>
+        <label for="edit-front">Front</label>
+        <textarea id="edit-front" rows="3" maxlength="1000" required></textarea>
+        <label for="edit-back">Back</label>
+        <textarea id="edit-back" rows="4" maxlength="3000" required></textarea>
+        <p id="edit-status" class="form-status" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button id="cancel-edit-button" class="button button-quiet" type="button">Cancel</button>
+          <button class="button button-primary" type="submit">Save changes</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
