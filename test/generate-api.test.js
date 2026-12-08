@@ -104,3 +104,33 @@ test("AI endpoint validates and trims structured generated cards", async () => {
     assert.deepEqual(response.body, { flashcards: [{ question: "What?", answer: "This." }] });
   });
 });
+
+test("AI endpoint logs Gemini errors and returns a generic unavailable response", async () => {
+  await withServerConfig(async () => {
+    const originalConsoleError = console.error;
+    const loggedErrors = [];
+    console.error = (...args) => loggedErrors.push(args);
+    globalThis.fetch = async (url) => {
+      if (String(url).includes("/auth/v1/user")) return { ok: true };
+      return {
+        ok: false,
+        status: 429,
+        text: async () => '{"error":{"message":"quota exceeded"}}',
+      };
+    };
+    const response = createResponse();
+    try {
+      await handler({
+        method: "POST",
+        headers: { authorization: "Bearer valid-test-token" },
+        body: { notes: "These notes contain more than twenty characters.", count: 1 },
+      }, response);
+    } finally {
+      console.error = originalConsoleError;
+    }
+
+    assert.equal(response.statusCode, 502);
+    assert.deepEqual(response.body, { error: "Flashcard generation is temporarily unavailable." });
+    assert.deepEqual(loggedErrors[0], ["Gemini API error:", 429, '{"error":{"message":"quota exceeded"}}']);
+  });
+});

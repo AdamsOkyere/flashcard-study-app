@@ -132,7 +132,8 @@ export default async function handler(request, response) {
   }
 
   if (!geminiResponse.ok) {
-    console.error("Gemini request failed with status", geminiResponse.status);
+    const errorDetails = await geminiResponse.text();
+    console.error("Gemini API error:", geminiResponse.status, errorDetails);
     sendError(response, 502, "Flashcard generation is temporarily unavailable.");
     return;
   }
