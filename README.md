@@ -18,7 +18,8 @@ A responsive flashcard app built with HTML, CSS, browser JavaScript modules, Sup
 ├── supabase/
 │   └── schema.sql          # Tables, indexes, RLS policies, and review RPC
 ├── test/
-│   └── domain.test.js       # Focused Node.js tests
+│   ├── domain.test.js       # Scheduling and progress tests
+│   └── generate-api.test.js # Gemini endpoint validation tests
 ├── .env.example
 ├── .gitignore
 ├── package.json
@@ -64,7 +65,7 @@ npm run dev
 
 Open the local URL printed by Vercel. Supabase email-confirmation settings may require confirming a new account before its first login.
 
-The current automated run passes all 8 tests: review intervals, invalid scheduling inputs, progress categories, empty-deck progress, AI method/auth/input validation, and structured generated-card output. The app requires a configured Supabase project for end-to-end authentication and database tests.
+The current automated run passes all 9 tests: review intervals, due-card selection, invalid scheduling inputs, progress categories, empty-deck progress, AI method/auth/input validation, and structured generated-card output. The app requires a configured Supabase project for end-to-end authentication and database tests.
 
 ## Environment variables
 

@@ -37,3 +37,9 @@ export function getProgress(cards) {
     : Math.round((progress.mastered / progress.total) * 100);
   return progress;
 }
+
+export function getDueCards(cards, today) {
+  return cards
+    .filter((card) => card.next_review_date <= today)
+    .sort((a, b) => a.next_review_date.localeCompare(b.next_review_date));
+}

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getNextReviewDate, getProgress } from "../public/js/domain.js";
+import { getDueCards, getNextReviewDate, getProgress } from "../public/js/domain.js";
 
 test("review ratings schedule cards on the requested calendar days", () => {
   const today = "2026-12-07";
@@ -25,4 +25,16 @@ test("progress categorizes new, learning, and repeatedly successful cards", () =
 
 test("empty decks have zero completion", () => {
   assert.deepEqual(getProgress([]), { total: 0, new: 0, learning: 0, mastered: 0, percent: 0 });
+});
+
+test("study selection includes today and overdue cards only", () => {
+  const cards = [
+    { id: "future", next_review_date: "2026-12-09" },
+    { id: "overdue", next_review_date: "2026-12-06" },
+    { id: "today", next_review_date: "2026-12-07" },
+  ];
+  assert.deepEqual(
+    getDueCards(cards, "2026-12-07").map((card) => card.id),
+    ["overdue", "today"],
+  );
 });

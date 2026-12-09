@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { getNextReviewDate, getProgress } from "./domain.js";
+import { getDueCards, getNextReviewDate, getProgress } from "./domain.js";
 
 const $ = (id) => document.getElementById(id);
 const authScreen = $("auth-screen");
@@ -238,7 +238,7 @@ function renderDeckProgress() {
   $("progress-mastered").textContent = String(progress.mastered);
   $("progress-percent").textContent = `${progress.percent}%`;
   $("progress-bar").style.width = `${progress.percent}%`;
-  $(".progress-track").setAttribute("aria-valuenow", String(progress.percent));
+  document.querySelector(".progress-track").setAttribute("aria-valuenow", String(progress.percent));
 
   const activity = new Map();
   const dates = [];
@@ -327,8 +327,7 @@ function setStudyCard() {
 
 function startStudySession() {
   const today = todayUtc();
-  studyQueue = deckCards.filter((card) => card.next_review_date <= today);
-  studyQueue.sort((a, b) => a.next_review_date.localeCompare(b.next_review_date));
+  studyQueue = getDueCards(deckCards, today);
   if (studyQueue.length === 0) {
     setStatus(appStatus, "You’re all caught up! There are no cards due today.");
     return;
@@ -597,21 +596,29 @@ function attachEventHandlers() {
   $("study-start-button").addEventListener("click", startStudySession);
   $("study-card").addEventListener("click", () => {
     if (!studyQueue[0]) return;
-    const isRevealed = !$("study-back").hidden;
-    $("study-front").hidden = isRevealed;
-    $("study-back").hidden = !isRevealed;
-    $("study-face-label").textContent = isRevealed ? "QUESTION" : "ANSWER";
-    $("study-hint").hidden = !isRevealed;
-    $("study-card").setAttribute("aria-label", isRevealed ? "Reveal answer" : "Show question");
-    $("rating-controls").querySelectorAll("button").forEach((button) => { button.disabled = isRevealed; });
+    const showingAnswer = !$("study-back").hidden;
+    $("study-front").hidden = !showingAnswer;
+    $("study-back").hidden = showingAnswer;
+    $("study-face-label").textContent = showingAnswer ? "QUESTION" : "ANSWER";
+    $("study-hint").hidden = !showingAnswer;
+    $("study-card").setAttribute("aria-label", showingAnswer ? "Show question" : "Reveal answer");
+    $("rating-controls").querySelectorAll("button").forEach((button) => { button.disabled = showingAnswer; });
   });
   $("rating-controls").addEventListener("click", (event) => {
     const button = event.target.closest("button[data-rating]");
     if (!button) return;
     void rateCurrentCard(Number(button.dataset.rating)).catch((error) => setStatus(studyStatus, errorText(error)));
   });
-  $("study-exit-button").addEventListener("click", () => showView("deck"));
-  $("study-done-button").addEventListener("click", () => showView("deck"));
+  $("study-exit-button").addEventListener("click", () => {
+    void loadDeckData(activeDeck.id)
+      .then(() => showView("deck"))
+      .catch((error) => setStatus(appStatus, errorText(error)));
+  });
+  $("study-done-button").addEventListener("click", () => {
+    void loadDeckData(activeDeck.id)
+      .then(() => showView("deck"))
+      .catch((error) => setStatus(appStatus, errorText(error)));
+  });
 }
 
 async function startApp() {
