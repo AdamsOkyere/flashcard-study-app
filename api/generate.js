@@ -1,8 +1,7 @@
 const MAX_NOTES_LENGTH = 15_000;
 const MAX_CARDS = 20;
 const MIN_CARDS = 1;
-const GEMINI_MODEL = "gemini-2.5-flash";
-
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
 function sendError(response, status, message) {
   response.status(status).json({ error: message });
 }
