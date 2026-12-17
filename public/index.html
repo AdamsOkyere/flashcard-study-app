@@ -39,6 +39,7 @@
             <label for="login-password">Password</label>
             <input id="login-password" name="password" type="password" autocomplete="current-password" required>
             <button class="button button-primary button-wide" type="submit" disabled>Log in</button>
+            <button id="show-password-recovery" class="text-button" type="button">Forgot your password?</button>
           </form>
           <form id="signup-form" class="form-stack" hidden>
             <label for="signup-email">Email address</label>
@@ -47,6 +48,18 @@
             <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="password-hint">
             <span id="password-hint" class="field-hint">Use at least 8 characters.</span>
             <button class="button button-primary button-wide" type="submit" disabled>Create account</button>
+          </form>
+          <form id="password-recovery-form" class="form-stack" hidden>
+            <label for="recovery-email">Email address</label>
+            <input id="recovery-email" name="email" type="email" autocomplete="email" required>
+            <button class="button button-primary button-wide" type="submit" disabled>Send reset link</button>
+            <button id="back-to-login" class="text-button" type="button">Back to log in</button>
+          </form>
+          <form id="password-reset-form" class="form-stack" hidden>
+            <label for="new-password">New password</label>
+            <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+            <span class="field-hint">Use at least 8 characters.</span>
+            <button class="button button-primary button-wide" type="submit" disabled>Update password</button>
           </form>
           <p class="privacy-note">Your decks are private to your account.</p>
         </div>
@@ -85,15 +98,101 @@
             </article>
           </div>
 
+          <section class="study-goals-section" aria-labelledby="study-goals-title">
+            <div class="section-heading">
+              <div><h2 id="study-goals-title">Your study habit</h2><p class="muted">Track your daily goal and study streaks.</p></div>
+            </div>
+            <div class="study-goals-grid">
+              <article class="daily-goal-card panel">
+                <div class="daily-goal-heading">
+                  <div><h3>Daily goal</h3><p id="daily-goal-progress-text" class="muted">0 of 10 reviews today</p></div>
+                  <strong id="daily-goal-percent" class="goal-percent">0%</strong>
+                </div>
+                <div class="progress-track" role="progressbar" aria-label="Daily study goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <span id="daily-goal-progress-bar"></span>
+                </div>
+                <p id="daily-goal-message" class="goal-message" role="status" aria-live="polite"></p>
+                <form id="daily-goal-form" class="daily-goal-form">
+                  <label for="daily-goal-target">Cards to review each day</label>
+                  <div class="daily-goal-controls">
+                    <input id="daily-goal-target" name="dailyTarget" type="number" min="1" max="500" step="1" value="10" required>
+                    <button class="button button-primary" type="submit">Save goal</button>
+                  </div>
+                  <p id="daily-goal-status" class="form-status" role="status" aria-live="polite"></p>
+                </form>
+              </article>
+              <div class="streak-grid">
+                <article class="streak-card panel">
+                  <span class="streak-icon" aria-hidden="true">✦</span>
+                  <p class="summary-label">Current streak</p>
+                  <p id="current-study-streak" class="summary-value">0 days</p>
+                </article>
+                <article class="streak-card panel">
+                  <span class="streak-icon streak-icon-green" aria-hidden="true">🏆</span>
+                  <p class="summary-label">Longest streak</p>
+                  <p id="longest-study-streak" class="summary-value">0 days</p>
+                </article>
+              </div>
+            </div>
+            <section class="study-calendar panel" aria-labelledby="study-calendar-title">
+              <div class="calendar-heading">
+                <div><h3 id="study-calendar-title">Study calendar</h3><p class="muted">Reviews recorded each day (UTC).</p></div>
+                <div class="calendar-controls">
+                  <button id="calendar-previous" class="button button-quiet calendar-nav" type="button" aria-label="Previous month">←</button>
+                  <strong id="calendar-month-label"></strong>
+                  <button id="calendar-next" class="button button-quiet calendar-nav" type="button" aria-label="Next month">→</button>
+                </div>
+              </div>
+              <div id="study-calendar-grid" class="calendar-grid" aria-label="Study activity calendar"></div>
+            </section>
+          </section>
+
           <div class="section-heading">
             <div><h2>Your decks</h2><p class="muted">Keep related topics together.</p></div>
+          </div>
+          <form id="create-subject-form" class="create-subject-form panel">
+            <label for="subject-name">Create a subject</label>
+            <input id="subject-name" name="name" maxlength="80" placeholder="e.g. Biology" required>
+            <button class="button button-quiet" type="submit">Add subject</button>
+          </form>
+          <div class="deck-filters panel" aria-label="Find and organize decks">
+            <label class="sr-only" for="deck-search">Search deck names</label>
+            <input id="deck-search" type="search" placeholder="Search decks...">
+            <label class="sr-only" for="subject-filter">Filter by subject</label>
+            <select id="subject-filter"><option value="">All subjects</option></select>
+            <label class="sr-only" for="tag-filter">Filter by tag</label>
+            <select id="tag-filter"><option value="">All tags</option></select>
+            <label class="sr-only" for="difficulty-filter">Filter by difficulty</label>
+            <select id="difficulty-filter">
+              <option value="">All difficulties</option>
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+              <option value="unspecified">Unspecified</option>
+            </select>
+            <label class="sr-only" for="deck-sort">Sort decks</label>
+            <select id="deck-sort">
+              <option value="created">Newest</option>
+              <option value="name">Name</option>
+              <option value="recent">Recent activity</option>
+            </select>
           </div>
           <form id="create-deck-form" class="create-deck-form panel">
             <label class="sr-only" for="deck-name">New deck name</label>
             <input id="deck-name" name="name" maxlength="120" placeholder="Give your new deck a name" required>
+            <label class="sr-only" for="new-deck-subject">Subject</label>
+            <select id="new-deck-subject"><option value="">No subject</option></select>
+            <label class="sr-only" for="new-deck-difficulty">Difficulty</label>
+            <select id="new-deck-difficulty">
+              <option value="unspecified">Difficulty</option>
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
             <button class="button button-primary" type="submit"><span aria-hidden="true">＋</span> Create deck</button>
           </form>
           <div id="deck-list" class="deck-grid"></div>
+          <p id="no-deck-results" class="muted no-search-results" hidden>No decks match these filters.</p>
           <div id="empty-decks" class="empty-state panel" hidden>
             <span class="empty-illustration" aria-hidden="true">✎</span>
             <h3>Start with your first deck</h3>
@@ -114,6 +213,31 @@
               <button id="deck-delete-button" class="button button-danger-quiet" type="button">Delete deck</button>
             </div>
           </div>
+
+          <section class="deck-organization panel" aria-labelledby="deck-organization-title">
+            <div class="section-heading">
+              <div><h2 id="deck-organization-title">Organization</h2><p class="muted">Choose a subject, difficulty, and topic tags.</p></div>
+            </div>
+            <form id="deck-metadata-form" class="deck-metadata-form">
+              <label for="deck-subject">Subject</label>
+              <select id="deck-subject"><option value="">No subject</option></select>
+              <label for="deck-difficulty">Difficulty</label>
+              <select id="deck-difficulty">
+                <option value="unspecified">Unspecified</option>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+              <button class="button button-primary" type="submit">Save organization</button>
+            </form>
+            <form id="add-deck-tag-form" class="add-deck-tag-form">
+              <label for="deck-tag-name">Add a topic tag</label>
+              <input id="deck-tag-name" maxlength="40" placeholder="e.g. cells" required>
+              <button class="button button-quiet" type="submit">Add tag</button>
+            </form>
+            <div id="deck-tags-list" class="deck-tags-list" aria-label="Deck topic tags"></div>
+            <p id="organization-status" class="form-status" role="status" aria-live="polite"></p>
+          </section>
 
           <section class="progress-section" aria-labelledby="progress-title">
             <div class="section-heading"><div><h2 id="progress-title">Your progress</h2><p class="muted">Based on your saved reviews.</p></div></div>
@@ -138,6 +262,8 @@
           <div class="section-heading card-section-heading">
             <div><h2>Flashcards</h2><p class="muted">Add cards or review the ones in this deck.</p></div>
           </div>
+          <label class="sr-only" for="card-search">Search this deck's flashcards</label>
+          <input id="card-search" class="card-search" type="search" placeholder="Search this deck's flashcards...">
           <form id="new-card-form" class="new-card-form panel">
             <div class="form-stack">
               <label for="new-front">Front</label>
@@ -149,6 +275,107 @@
             </div>
             <button class="button button-primary" type="submit">Add flashcard</button>
           </form>
+
+          <section class="import-export-panel panel" aria-labelledby="import-export-title">
+            <div class="section-heading">
+              <div><h2 id="import-export-title">Import and export</h2><p class="muted">Preview and fix imported rows before saving them.</p></div>
+            </div>
+            <div class="import-export-actions">
+              <button id="export-csv-button" class="button button-quiet" type="button">Export CSV</button>
+              <button id="export-xlsx-button" class="button button-quiet" type="button">Export XLSX</button>
+              <button id="csv-template-button" class="button button-quiet" type="button">CSV template</button>
+              <button id="xlsx-template-button" class="button button-quiet" type="button">XLSX template</button>
+            </div>
+            <form id="import-cards-form" class="import-cards-form">
+              <label for="import-cards-file">Choose a CSV or XLSX file (up to 5 MB)</label>
+              <input id="import-cards-file" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+              <button id="preview-import-button" class="button button-primary" type="submit">Preview import</button>
+            </form>
+            <p id="import-status" class="form-status" role="status" aria-live="polite"></p>
+            <section id="import-preview" class="import-preview" aria-label="Flashcard import preview" hidden>
+              <p id="import-preview-summary" class="muted"></p>
+              <div class="import-preview-table-wrap">
+                <table class="import-preview-table">
+                  <thead>
+                    <tr><th scope="col">Import</th><th scope="col">Row</th><th scope="col">Question</th><th scope="col">Answer</th><th scope="col">Validation</th></tr>
+                  </thead>
+                  <tbody id="import-preview-rows"></tbody>
+                </table>
+              </div>
+              <div class="import-preview-actions">
+                <button id="import-selected-button" class="button button-primary" type="button" disabled>Import selected rows</button>
+                <button id="clear-import-preview-button" class="button button-quiet" type="button">Clear preview</button>
+              </div>
+            </section>
+          </section>
+
+          <section class="quiz-panel panel" aria-labelledby="quiz-title">
+            <div class="ai-panel-heading">
+              <span class="quiz-icon" aria-hidden="true">?</span>
+              <div><h2 id="quiz-title">Quiz yourself</h2><p class="muted">Questions are shuffled each time. If this deck has no saved quiz questions, its flashcards are used for short-answer practice.</p></div>
+            </div>
+            <div class="quiz-controls">
+              <label for="quiz-count">Questions per quiz</label>
+              <select id="quiz-count">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+              </select>
+              <button id="quiz-start-button" class="button button-primary" type="button">Start quiz</button>
+            </div>
+            <p id="quiz-status" class="form-status" role="status" aria-live="polite"></p>
+            <div id="quiz-workspace" class="quiz-workspace" hidden>
+              <div class="quiz-question-heading">
+                <span id="quiz-question-count" class="eyebrow"></span>
+                <span id="quiz-question-type" class="quiz-type-label"></span>
+              </div>
+              <h3 id="quiz-question" class="quiz-question"></h3>
+              <form id="quiz-short-answer-form" class="quiz-short-answer" hidden>
+                <label class="sr-only" for="quiz-short-answer">Your answer</label>
+                <textarea id="quiz-short-answer" rows="3" maxlength="3000" placeholder="Type your answer..." required></textarea>
+                <button class="button button-primary" type="submit">Check answer</button>
+              </form>
+              <div id="quiz-choice-options" class="quiz-choice-options" hidden></div>
+              <p id="quiz-feedback" class="quiz-feedback" role="status" aria-live="polite"></p>
+              <button id="quiz-next-button" class="button button-primary" type="button" hidden>Next question</button>
+            </div>
+            <section id="quiz-results" class="quiz-results" aria-labelledby="quiz-results-title" hidden>
+              <h3 id="quiz-results-title">Quiz complete</h3>
+              <p id="quiz-score" class="quiz-score"></p>
+              <div id="quiz-incorrect-section" hidden>
+                <h4>Review incorrect answers</h4>
+                <ol id="quiz-incorrect-list" class="quiz-incorrect-list"></ol>
+              </div>
+              <button id="quiz-retry-button" class="button button-primary" type="button">Retry quiz</button>
+            </section>
+
+            <section class="quiz-generation" aria-labelledby="quiz-generation-title">
+              <h3 id="quiz-generation-title">Create quiz questions from notes</h3>
+              <p class="muted">AI results are editable drafts. Nothing is saved until you approve it.</p>
+              <form id="quiz-generation-form" class="quiz-generation-form">
+                <label class="sr-only" for="quiz-notes">Paste study notes for quiz generation</label>
+                <textarea id="quiz-notes" rows="4" minlength="20" maxlength="15000" placeholder="Paste at least 20 characters of notes..." required></textarea>
+                <fieldset class="quiz-type-picker">
+                  <legend>Question types</legend>
+                  <label><input type="checkbox" name="quiz-type" value="multiple_choice" checked> Multiple choice</label>
+                  <label><input type="checkbox" name="quiz-type" value="true_false" checked> True or false</label>
+                  <label><input type="checkbox" name="quiz-type" value="short_answer" checked> Short answer</label>
+                </fieldset>
+                <div class="quiz-controls">
+                  <label for="quiz-generation-count">Draft questions</label>
+                  <select id="quiz-generation-count">
+                    <option value="5" selected>5</option>
+                    <option value="10">10</option>
+                    <option value="15">15</option>
+                    <option value="20">20</option>
+                  </select>
+                  <button id="quiz-generate-button" class="button button-secondary" type="submit">Generate quiz drafts</button>
+                </div>
+              </form>
+              <p id="quiz-generation-status" class="form-status" role="status" aria-live="polite"></p>
+              <div id="quiz-drafts" class="quiz-draft-list" hidden></div>
+            </section>
+          </section>
 
           <section class="ai-panel panel" aria-labelledby="ai-title">
             <div class="ai-panel-heading">
@@ -173,7 +400,54 @@
             <div id="ai-drafts" class="draft-list" hidden></div>
           </section>
 
+          <section class="ai-assistant-panel panel" aria-labelledby="ai-assistant-title">
+            <div class="ai-panel-heading">
+              <span class="ai-icon" aria-hidden="true">✦</span>
+              <div><h2 id="ai-assistant-title">AI study assistant</h2><p class="muted">Summarize notes, simplify topics, get answer feedback, or create question drafts. Review every result before keeping or saving it.</p></div>
+            </div>
+            <form id="ai-assistant-form" class="ai-assistant-form">
+              <label for="ai-assistant-task">What would you like help with?</label>
+              <select id="ai-assistant-task">
+                <option value="summarize">Summarize my notes</option>
+                <option value="explain_topic">Explain a topic simply</option>
+                <option value="explain_answer">Explain an answer</option>
+                <option value="practice_exam">Create a practice examination</option>
+                <option value="revision_questions">Create revision questions</option>
+              </select>
+              <label for="ai-assistant-notes">Study notes or source material</label>
+              <textarea id="ai-assistant-notes" rows="5" minlength="20" maxlength="15000" placeholder="Paste at least 20 characters of study notes..." required></textarea>
+              <fieldset id="ai-assistant-answer-fields" class="ai-assistant-answer-fields" hidden disabled>
+                <legend>Answer to explain</legend>
+                <label for="ai-assistant-question">Question</label>
+                <textarea id="ai-assistant-question" rows="2" maxlength="1000" required></textarea>
+                <label for="ai-assistant-student-answer">Your answer</label>
+                <textarea id="ai-assistant-student-answer" rows="2" maxlength="3000" required></textarea>
+                <label for="ai-assistant-correct-answer">Correct answer</label>
+                <textarea id="ai-assistant-correct-answer" rows="2" maxlength="3000" required></textarea>
+              </fieldset>
+              <fieldset id="ai-assistant-question-options" class="ai-assistant-question-options" hidden disabled>
+                <legend>Practice question settings</legend>
+                <div class="quiz-type-picker">
+                  <label><input type="checkbox" name="assistant-question-type" value="multiple_choice" checked> Multiple choice</label>
+                  <label><input type="checkbox" name="assistant-question-type" value="true_false" checked> True or false</label>
+                  <label><input type="checkbox" name="assistant-question-type" value="short_answer" checked> Short answer</label>
+                </div>
+                <label for="ai-assistant-count">Number of question drafts</label>
+                <select id="ai-assistant-count">
+                  <option value="5" selected>5</option>
+                  <option value="10">10</option>
+                  <option value="15">15</option>
+                  <option value="20">20</option>
+                </select>
+              </fieldset>
+              <button id="ai-assistant-submit" class="button button-secondary" type="submit">Generate response</button>
+            </form>
+            <p id="ai-assistant-status" class="form-status" role="status" aria-live="polite"></p>
+            <div id="ai-assistant-results" class="ai-assistant-results" hidden></div>
+          </section>
+
           <div id="flashcard-list" class="flashcard-list"></div>
+          <p id="no-card-results" class="muted no-search-results" hidden>No flashcards match this search.</p>
           <div id="empty-cards" class="empty-state panel" hidden>
             <h3>No flashcards yet</h3>
             <p class="muted">Add a card above or generate some drafts from your notes.</p>
@@ -207,6 +481,7 @@
               <span class="complete-icon" aria-hidden="true">✓</span>
               <h2>Session complete</h2>
               <p id="study-complete-count" class="muted"></p>
+              <p id="study-goal-congratulations" class="goal-congratulations" hidden></p>
               <button id="study-done-button" class="button button-primary" type="button">Back to deck</button>
             </div>
           </div>

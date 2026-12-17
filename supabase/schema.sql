@@ -42,7 +42,12 @@ alter table public.review_events enable row level security;
 -- limits which rows those requests can read or change.
 grant usage on schema public to authenticated;
 revoke all on table public.decks, public.flashcards, public.review_events from anon;
-grant select, insert, update, delete on table public.decks, public.flashcards to authenticated;
+grant select, insert, update, delete on table public.decks to authenticated;
+grant select, insert, delete on table public.flashcards to authenticated;
+revoke update on table public.flashcards from authenticated;
+revoke update (next_review_date, ease_rating, review_count, good_easy_count)
+  on table public.flashcards from authenticated;
+grant update (front_text, back_text) on table public.flashcards to authenticated;
 grant select on table public.review_events to authenticated;
 revoke insert, update, delete on table public.review_events from authenticated;
 

@@ -4,3 +4,7 @@
 .vercel
 node_modules
 coverage
+
+# Local database backups and Supabase temporary files
+/backups/
+supabase/.temp/
